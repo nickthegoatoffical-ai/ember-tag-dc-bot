@@ -1,0 +1,17 @@
+{
+  "name": "playfab-discord-bot-vercel",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PlayFab Discord bot running on Vercel via Discord HTTP interactions",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "register": "node --env-file=.env scripts/register-commands.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^1.5.0",
+    "discord-interactions": "^4.1.0"
+  }
+}
