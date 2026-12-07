@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot Status</title>
+<style>
+	:root { --bg:#f6f7f9; --card:#fff; --text:#15181e; --muted:#6a7280; --ok:#1a9d55; --bad:#d6404a; --line:#e4e7ec; }
+	@media (prefers-color-scheme: dark) {
+		:root { --bg:#0f1115; --card:#181b21; --text:#eef0f3; --muted:#8b93a1; --ok:#35c779; --bad:#f0626b; --line:#262a32; }
+	}
+	* { box-sizing: border-box; }
+	body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--text);
+		font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding:16px; }
+	.card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:32px 24px; text-align:center; }
+	.dot { width:18px; height:18px; border-radius:50%; background:var(--muted); display:inline-block; margin-right:10px; vertical-align:middle; }
+	.online .dot { background:var(--ok); box-shadow:0 0 0 6px color-mix(in srgb, var(--ok) 20%, transparent); }
+	.offline .dot { background:var(--bad); box-shadow:0 0 0 6px color-mix(in srgb, var(--bad) 20%, transparent); }
+	h1 { margin:0; font-size:28px; }
+	.name { color:var(--muted); margin:6px 0 20px; }
+	ul { list-style:none; padding:0; margin:0; text-align:left; border-top:1px solid var(--line); }
+	li { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+	li span:last-child { font-weight:600; }
+	.good { color:var(--ok); } .bad { color:var(--bad); }
+	.time { color:var(--muted); font-size:12px; margin-top:16px; }
+</style>
+</head>
+<body>
+<main class="card" id="card">
+	<h1><span class="dot"></span><span id="state">Checking…</span></h1>
+	<p class="name" id="name">&nbsp;</p>
+	<ul>
+		<li><span>Discord bot token</span><span id="token">–</span></li>
+		<li><span>Settings (env variables)</span><span id="env">–</span></li>
+	</ul>
+	<p class="time" id="time"></p>
+</main>
+<script>
+	const $ = id => document.getElementById(id);
+	const mark = (el, ok, yes, no) => { el.textContent = ok ? yes : no; el.className = ok ? 'good' : 'bad'; };
+
+	async function refresh() {
+		try {
+			const r = await (await fetch('/api/status')).json();
+			$('card').className = 'card ' + (r.online ? 'online' : 'offline');
+			$('state').textContent = r.online ? 'Online' : 'Offline';
+			$('name').textContent = r.bot ? r.bot : 'Bot not reachable';
+			mark($('token'), r.tokenValid, 'Valid', 'Invalid / missing');
+			mark($('env'), r.missing.length === 0, 'All set', r.missing.length + ' missing');
+			$('time').textContent = 'Last checked ' + new Date(r.checkedAt).toLocaleTimeString();
+		} catch {
+			$('card').className = 'card offline';
+			$('state').textContent = 'Offline';
+			$('name').textContent = 'Could not reach the status API';
+		}
+	}
+	refresh();
+	setInterval(refresh, 30000);
+</script>
+</body>
+</html>
